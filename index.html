@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Котофей — главная</title>
+<style>
+/* 1rem = 16px на 1440 и пропорционально растёт до 1920 (21.33px). Цвета — в переменных ниже, подставьте точные HEX из брендбука */
+:root{--blue:#3b4ff0;--blue-d:#2c3dd0;--navy:#1c2765;--text:#1c2765;--muted:#6c7390;--card:#f2f3f7;--soft:#e7ebff;--red:#ff5a4e;--logo:#4f6df5;--ink:#0d1646;--orange:#ff4f12;--pad:1.5rem;--gap:1rem;--r:1rem}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(14px,1.1111vw,21.333px);scroll-behavior:smooth}
+body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--text);background:#fff;line-height:1.35;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+svg.i{width:1.5rem;height:1.5rem;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{padding-inline:var(--pad)}section{margin-top:5rem}
+h2{font-size:2rem;font-weight:700;color:var(--navy);line-height:1.15}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.more{font-size:.8rem;font-weight:600;color:var(--blue);display:inline-flex;gap:.3rem;align-items:center;transition:gap .2s}
+.more:hover{gap:.7rem}.more .i{width:1rem;height:1rem}
+.ph{position:relative;overflow:hidden;border-radius:var(--r);background:linear-gradient(135deg,#cfd6f5,#eed9d9)}
+.ph>.bg{position:absolute;inset:0;background:inherit;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ph:hover>.bg{transform:scale(1.06)} /* вместо .bg ставьте <img> с object-fit:cover */
+.ph>*{z-index:1}.ph>.bg{z-index:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--blue);color:#fff;border-radius:.75rem;padding:1rem 1.75rem;font-weight:600;font-size:.95rem;transition:.2s}
+.btn:hover{background:var(--blue-d);transform:translateY(-2px);box-shadow:0 .6rem 1.2rem rgba(59,79,240,.28)}
+.btn.line{background:none;color:var(--blue);border:1.5px solid var(--blue)}.btn.line:hover{background:var(--blue);color:#fff}
+
+/* HEADER поверх баннера; после скролла становится белым */
+header{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:1.5rem var(--pad);color:#fff;transition:.3s}
+header.sc{background:#fff;color:var(--navy);padding-block:1rem;box-shadow:0 .1rem 1rem rgba(28,39,101,.08)}
+.logo{display:flex;align-items:center;gap:.4rem;font-size:1.7rem;font-weight:800;letter-spacing:-.02em}header.sc .logo{color:var(--logo)}
+.hl{display:flex;align-items:center;gap:1.25rem}.hr{display:flex;align-items:center;gap:1.1rem;font-size:.8rem;font-weight:700}
+.hr button{position:relative;display:grid;place-items:center;transition:.2s}.hr button:hover{transform:translateY(-2px);color:var(--blue)}header:not(.sc) .hr button:hover{color:#fff;opacity:.75}
+#cnt{position:absolute;top:-.4rem;right:-.5rem;background:var(--blue);color:#fff;border-radius:1rem;font-size:.6rem;min-width:1rem;height:1rem;display:none;place-items:center;padding:0 .2rem}
+#cnt.b{animation:bump .4s}@keyframes bump{50%{transform:scale(1.5)}}
+
+/* HERO: ровно 100% ширины и высоты экрана */
+.hero{width:100vw;height:100vh;height:100svh;border-radius:0;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:#fff;padding-bottom:18vh;background:linear-gradient(160deg,#7d6a62,#c59aa5 60%,#e0b9bc)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.35));z-index:0}
+.hero small{display:block;font-size:.85rem;font-weight:500;margin-bottom:.6rem}.hero h1{font-size:2.6rem;font-weight:700;letter-spacing:.02em}
+.down{position:absolute;bottom:2rem;left:50%;translate:-50% 0;animation:dn 1.8s infinite}.down .i{transform:rotate(90deg)}@keyframes dn{50%{translate:-50% .5rem}}
+.strip{background:var(--blue);color:#fff;text-align:center;font-size:.7rem;font-weight:500;letter-spacing:.03em;padding:.7rem}
+
+/* категории 480×539 */
+.cats{display:grid;grid-template-columns:repeat(3,1fr)}
+.cats .ph{border-radius:0;aspect-ratio:480/539;color:#fff;padding:1.5rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;font-weight:800;font-size:1.15rem}
+.cats .ph:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.4));z-index:1}.cats .ph>*{z-index:2}
+.tags{display:flex;gap:.5rem}.tag{background:#fff;color:var(--navy);border-radius:2rem;padding:.4rem 1rem;font-size:.8rem;font-weight:600;transition:.2s}.tag:hover{background:var(--blue);color:#fff}
+
+/* НОВИНКИ: карточка 336×486 фото + текст под ним */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.card .pic{aspect-ratio:336/486;background:#eceef3;border-radius:var(--r);position:relative;overflow:hidden;transition:box-shadow .3s}
+.card:hover .pic{box-shadow:0 .8rem 2rem rgba(28,39,101,.14)}
+.shoe{position:absolute;inset:0;display:grid;place-items:center;color:#26356e;transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s}
+.shoe svg{width:78%;height:auto;fill:currentColor;stroke:none}.card:hover .shoe{transform:scale(1.08) rotate(-3deg)}
+.pic[data-c="1"] .shoe{color:#e6b4ba}.pic[data-c="2"] .shoe{color:#cdbba3}
+.bdg{position:absolute;top:.75rem;left:.75rem;z-index:3;font-size:.7rem;font-weight:700;border-radius:.4rem;padding:.3rem .6rem;background:#d9e3ff;color:var(--blue)}.bdg.r{background:var(--red);color:#fff}
+.fav{position:absolute;top:.6rem;right:.6rem;z-index:3;width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;color:var(--navy);transition:.2s}
+.fav:hover{background:#fff;color:var(--red);transform:scale(1.12)}.fav.on{color:var(--red)}.fav.on svg{fill:var(--red)}
+.fav svg{width:1.3rem;height:1.3rem}
+.quick{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;z-index:3;background:#fff;border-radius:.8rem;padding:.7rem;transform:translateY(130%);transition:transform .3s;font-size:.7rem;color:var(--muted)}
+.card:hover .quick{transform:none}.card.open .quick{transform:translateY(130%)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
+.chip{min-width:2.3rem;padding:.4rem .5rem;border-radius:.5rem;background:var(--card);font-size:.8rem;font-weight:600;color:var(--navy);transition:.15s;text-align:center}
+.chip:hover{background:var(--soft);color:var(--blue)}.chip.on{background:var(--blue);color:#fff}
+.chip.off{opacity:.35;text-decoration:line-through;pointer-events:none}
+.panel{position:absolute;inset:auto .6rem .6rem;z-index:4;background:#fff;border-radius:1rem;padding:1.1rem;box-shadow:0 1rem 2.5rem rgba(28,39,101,.25);opacity:0;transform:translateY(1rem);pointer-events:none;transition:.3s}
+.card.open .panel{opacity:1;transform:none;pointer-events:auto}
+.panel header{all:unset;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.9rem;color:var(--navy)}
+.panel .tbl{display:inline-block;margin:.8rem 0;font-size:.75rem;color:var(--blue);font-weight:600;border-bottom:1px dashed}
+.panel .btn{width:100%;padding:.8rem;font-size:.85rem}.panel .btn:disabled{background:#c9ceea;pointer-events:none}
+.card h3{font-size:1rem;font-weight:700;margin-top:.9rem}.card p{font-size:.85rem;color:var(--muted);margin:.15rem 0 .3rem}.card b{font-size:1rem}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:.7rem}
+.dots{display:flex;gap:.45rem}.dots i{width:.7rem;height:.7rem;border-radius:50%;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:.2s}
+.dots i.on,.dots i:hover{outline-color:var(--navy)}
+.plus{width:2rem;height:2rem;border:1.5px solid var(--blue);border-radius:.5rem;color:var(--blue);display:grid;place-items:center;transition:.2s}
+.plus .i{width:1.1rem;height:1.1rem}.plus:hover,.card.open .plus{background:var(--blue);color:#fff;transform:rotate(90deg)}
+.plus.ok{background:#22b573;border-color:#22b573;color:#fff}
+
+/* ОБРАЗ НЕДЕЛИ: 807 + 280 + 280 */
+.tabs{display:flex;gap:.5rem;margin:-.5rem 0 1.25rem}.tabs button{padding:.6rem 1.5rem;border-radius:.7rem;background:var(--card);font-size:.85rem;font-weight:600;color:var(--muted);transition:.2s}
+.tabs .on,.tabs button:hover{background:var(--blue);color:#fff}
+.look{display:grid;grid-template-columns:2.88fr 1fr 1fr;grid-template-rows:1fr 1fr auto;gap:var(--gap)}
+.look .main{grid-row:span 3;aspect-ratio:807/995;color:#fff;padding:2rem;display:flex;align-items:flex-end;font-size:1rem;background:linear-gradient(160deg,#7c8aa0,#b9b4a6)}
+.look .main:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45))}.look .main>div{position:relative;z-index:2;max-width:75%}
+.look .main b{display:block;font-size:1.5rem;margin-bottom:.4rem}
+.item{background:var(--card);border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;justify-content:space-between;font-size:.85rem;font-weight:600;transition:.25s}
+.item:hover{transform:translateY(-4px);box-shadow:0 .8rem 1.6rem rgba(28,39,101,.12)}.item:hover em{color:var(--blue)}
+.item .s{display:grid;place-items:center;flex:1;color:#8a96c4}.item .s svg{width:55%;height:auto;fill:currentColor;stroke:none}.item em{font-style:normal;font-weight:700}
+.look .btn{grid-column:2/4}
+
+/* ПОДБОРКИ 336×492 */
+.sets .ph{aspect-ratio:336/492;color:#fff;padding:1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
+.sets .ph:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45));z-index:1}.sets .ph>*{z-index:2}
+.sets b{display:block;font-size:1.1rem}.sets span{font-size:.7rem;opacity:.9}
+.go{width:2.6rem;height:2.6rem;border-radius:50%;background:#cfe0ff;color:var(--blue);display:grid;place-items:center;transition:.25s;flex:none}
+.sets .ph:hover .go{background:var(--blue);color:#fff;transform:translateX(.3rem)}
+
+/* РАЗМЕР */
+.size{background:var(--soft);border-radius:1.25rem;padding:2.5rem 2rem;display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem 3rem;position:relative;overflow:hidden}
+.size:before{content:"“";position:absolute;left:1.5rem;top:-2rem;font-size:9rem;font-weight:800;color:#fff;opacity:.5;line-height:1}
+.size h3{font-size:1.5rem;font-weight:700;position:relative}.size p{margin-top:.8rem;color:var(--navy)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.steps div{background:#fff;border-radius:var(--r);padding:1.1rem;font-size:.85rem;font-weight:700;display:flex;flex-direction:column;gap:.7rem;transition:.25s}
+.steps div:hover{transform:translateY(-4px);box-shadow:0 .8rem 1.5rem rgba(59,79,240,.15)}.steps .i{color:var(--blue);width:2rem;height:2rem}
+.form{grid-column:2;display:flex;gap:1rem}.form input{flex:1;border:2px solid transparent;border-radius:.75rem;padding:1rem 1.25rem;font:inherit;font-size:.95rem;color:var(--navy);outline:0;transition:.2s}.form input:focus{border-color:var(--blue)}
+
+/* ТЕХНОЛОГИИ */
+.tech{display:grid;grid-template-columns:1fr 1.45fr;gap:1.5rem 3rem}
+.eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-bottom:.8rem}
+.tech h2{color:var(--blue);margin-bottom:1.5rem}
+.tl a{display:flex;align-items:center;gap:1rem;padding:1.1rem 1rem;border-radius:.9rem;transition:.2s}
+.tl a:hover{background:var(--soft)}.tl a>.i:first-child{color:var(--blue);width:1.8rem;height:1.8rem}
+.tl b{display:block;color:var(--blue);font-size:1.05rem}.tl span{font-size:.8rem;color:var(--muted)}.tl div{flex:1}
+.tl .c{transition:transform .2s;color:var(--blue)}.tl a:hover .c{transform:translateX(.4rem)}
+.tech .ph{aspect-ratio:804/470;background:linear-gradient(135deg,#f3e9dc,#d8cfc3);border-radius:1.25rem}
+.cap{display:flex;justify-content:space-between;color:var(--blue);font-weight:600;font-size:.85rem;margin-top:1rem}
+
+/* СПОКОЙНО */
+.calm a{background:var(--card);border-radius:var(--r);padding:1.4rem;aspect-ratio:336/226;display:flex;flex-direction:column;gap:.5rem;font-size:.85rem;color:var(--muted);transition:.25s}
+.calm a:hover{transform:translateY(-4px);background:var(--soft)}.calm .i{color:var(--blue);width:2.2rem;height:2.2rem;margin-bottom:auto;transition:transform .3s}.calm a:hover .i{transform:scale(1.15) rotate(-6deg)}
+.calm b{color:var(--navy);font-size:1.05rem}
+
+/* 90 ЛЕТ */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;align-items:center}.about h2{grid-column:1/-1;margin-bottom:-1.5rem}
+.about .ph{aspect-ratio:762/412;background:linear-gradient(135deg,#9aa0b8,#5b5f78)}
+.nums{display:flex;gap:2.5rem;margin:1.75rem 0 2.25rem}.nums b{display:block;font-size:2.4rem;color:var(--blue);line-height:1}.nums span{font-size:.9rem;color:var(--muted)}
+.seo{columns:2;column-gap:3rem;font-size:.8rem;color:var(--muted);line-height:1.5}
+
+/* FOOTER */
+footer{background:var(--blue);color:#fff;margin-top:5rem;padding:3rem var(--pad) 1.5rem;position:relative;overflow:hidden}
+footer .logo{color:#fff}.fc{display:grid;grid-template-columns:repeat(4,1fr) 1.7fr;gap:2rem;font-size:.8rem;margin-top:2rem}
+.fc b{display:block;margin-bottom:.8rem}.fc a{display:block;opacity:.85;margin-bottom:.45rem;transition:.2s}.fc a:hover{opacity:1;text-decoration:underline}
+.sub{display:flex;gap:.6rem;margin-top:.7rem}.sub input{flex:1;border:0;border-radius:.7rem;padding:.8rem 1rem;font:inherit;outline:0}.sub .btn{background:#fff;color:var(--blue);padding:.8rem 1.2rem}
+.pay{display:flex;gap:.6rem;margin-top:2rem}.pay span{background:#fff;color:var(--blue);border-radius:.4rem;padding:.35rem .8rem;font-weight:800;font-size:.75rem}
+.copy{display:flex;justify-content:space-between;font-size:.7rem;opacity:.8;margin-top:2rem}
+
+.lock{overflow:hidden}.ph>img.bg{object-fit:cover;width:100%;height:100%}.shoeimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .5s}.card:hover .shoeimg{transform:scale(1.07)}
+.ov{position:fixed;inset:0;z-index:55;background:rgba(13,22,70,.4);opacity:0;pointer-events:none;transition:opacity .3s}.ov.on{opacity:1;pointer-events:auto}
+.menu,.sp{position:fixed;inset:0 0 auto;z-index:60;background:#fff;color:var(--ink);transform:translateY(-102%);transition:transform .45s cubic-bezier(.2,.7,.2,1);box-shadow:0 1rem 3rem rgba(13,22,70,.2);max-height:100vh;overflow:auto}
+.menu.on,.sp.on{transform:none}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:1.5rem var(--pad)}.mh .logo{color:var(--logo)}.mh .hl{display:flex;align-items:center;gap:1.25rem}.mh button{transition:.2s}.mh button:hover{color:var(--blue)}
+.mh .hr{color:var(--ink)}
+.ml{list-style:none;padding:1.5rem var(--pad) 0}.ml li{opacity:0}.menu.on .ml li,.menu.on .loc{animation:up .45s both;animation-delay:calc(var(--n,0)*.05s + .15s)}@keyframes up{from{opacity:0;transform:translateY(.8rem)}to{opacity:1;transform:none}}
+.ml a{display:inline-block;font-size:1.1rem;font-weight:500;padding:.55rem 0;transition:.2s}.ml a:hover{color:var(--blue);transform:translateX(.5rem)}
+.ml .sale a{color:var(--orange)}.ml.g{padding-top:3rem}.ml.g a{color:#6b7690;font-size:1rem;padding:.4rem 0}
+.loc{display:flex;align-items:center;gap:.6rem;margin:3rem var(--pad);padding-bottom:3rem;font-size:1rem;font-weight:500;opacity:0}.loc .i{color:var(--blue);width:1.4rem;height:1.4rem}.loc:hover{color:var(--blue)}
+.sbar{display:flex;align-items:center;gap:1rem;margin:1.5rem var(--pad) 0;padding-bottom:1rem;border-bottom:2px solid var(--ink)}
+.sbar input{flex:1;border:0;outline:0;font:inherit;font-size:1.6rem;font-weight:500;color:var(--ink);background:none}.sbar input::placeholder{color:#aab0cc}.sbar .i{width:1.8rem;height:1.8rem}.sbar button:hover{color:var(--blue)}
+.sb{display:grid;grid-template-columns:1fr 2fr;gap:3rem;padding:2rem var(--pad) 3rem}
+.sc2 b{display:block;font-size:.7rem;letter-spacing:.07em;color:var(--muted);margin-bottom:.9rem}.sc2+.sc2{margin-top:2rem}
+.sp .chip{padding:.6rem 1.1rem;border-radius:2rem;font-size:.85rem}
+.sl{list-style:none}.sl a{display:flex;align-items:center;gap:.7rem;padding:.55rem .4rem;border-radius:.6rem;font-size:.95rem;transition:.2s}.sl a:hover{background:var(--soft);color:var(--blue)}.sl .i{width:1.2rem;height:1.2rem;color:var(--muted)}.sl .ar{margin-left:auto;opacity:0;transition:.2s}.sl a:hover .ar{opacity:1}
+.empty{padding:1rem 0;color:var(--muted)}
+.mini{display:block;font-size:.85rem;font-weight:600;transition:.25s}.mini:hover{transform:translateY(-4px);color:var(--blue)}.mini .s{aspect-ratio:3/3.4;background:var(--card);border-radius:.9rem;display:grid;place-items:center;color:#26356e;margin-bottom:.6rem}.mini svg{width:70%;fill:currentColor}.mini em{display:block;font-style:normal;color:var(--muted);font-weight:500}
+.cm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;opacity:0;pointer-events:none;transition:.3s}.cm.on{opacity:1;pointer-events:auto}
+.cb{background:#fff;color:var(--ink);border-radius:1.25rem;width:40rem;max-width:92vw;padding:2rem;position:relative;transform:scale(.95) translateY(1rem);transition:.3s;box-shadow:0 2rem 4rem rgba(13,22,70,.3)}.cm.on .cb{transform:none}
+.cb h3{font-size:1.5rem;margin-bottom:1.2rem}.x2{position:absolute;top:1.2rem;right:1.2rem}.x2:hover{color:var(--blue)}
+.cb input{width:100%;border:2px solid var(--card);background:var(--card);border-radius:.75rem;padding:.9rem 1.1rem;font:inherit;outline:0;color:var(--ink);transition:.2s}.cb input:focus{border-color:var(--blue);background:#fff}
+.auto{display:flex;align-items:center;gap:.4rem;color:var(--blue);font-weight:600;font-size:.85rem;margin:1rem 0}.auto .i{width:1.2rem;height:1.2rem}
+#cl{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem;max-height:16rem;overflow:auto}#cl button{width:100%;text-align:left;padding:.6rem .7rem;border-radius:.6rem;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;transition:.15s}#cl button:hover{background:var(--soft);color:var(--blue)}#cl .cur{color:var(--blue);font-weight:700}#cl .i{width:1rem;height:1rem}
+
+[hidden]{display:none!important}
+.gt{display:flex;align-items:center;gap:.5rem;padding:.2rem var(--pad) 0}.gt span{font-size:.75rem;color:var(--muted);margin-right:.4rem}
+.gt button{padding:.55rem 1.1rem;border-radius:2rem;background:var(--card);font-size:.8rem;font-weight:600;transition:.2s}.gt button:hover{background:var(--soft);color:var(--blue)}.gt button.on{background:var(--blue);color:#fff}
+.mb{display:grid;grid-template-columns:19rem 1fr;align-items:start}
+.ml li.on a{color:var(--blue)}.ml.g a{color:#6b7690}.ml li.sale.on a{color:var(--orange)}
+.sm{list-style:none;padding:1.5rem 0 3rem;border-left:1px solid #edf0f8;padding-left:2rem;min-height:100%}
+.sm li{animation:up .35s both}.sm a{display:block;font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;padding:.45rem 0;transition:.2s}.sm a:hover{color:var(--blue);transform:translateX(.4rem)}
+.sm li:first-child a{font-weight:700;color:var(--blue)}
+.res{grid-column:2;display:none;background:#fff;border-radius:var(--r);padding:1.5rem;animation:up .4s both}.res.on{display:block}
+.rs{font-size:1.1rem;font-weight:600}.rs b{color:var(--blue);font-size:2.2rem;margin-left:.6rem}
+.tip{background:var(--soft);border-radius:.7rem;padding:.9rem 1rem;font-size:.8rem;color:var(--navy);margin:1rem 0}.tip.err{background:#ffe9e6;color:#b3261e;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem}
+.toast{position:fixed;left:50%;bottom:2rem;translate:-50% 2rem;background:var(--ink);color:#fff;padding:.9rem 1.5rem;border-radius:.8rem;opacity:0;pointer-events:none;transition:.3s;z-index:90;font-size:.9rem}.toast.on{opacity:1;translate:-50% 0}
+.pdp{padding-top:6.5rem}.bc{font-size:.8rem;color:var(--muted);margin-bottom:1.5rem}.bc a:hover{color:var(--blue)}
+.pg{display:grid;grid-template-columns:1.15fr 1fr;gap:3rem;align-items:start}
+.gal{display:grid;grid-template-columns:5rem 1fr;gap:1rem;position:sticky;top:5.5rem}
+.th{display:flex;flex-direction:column;gap:.6rem}.th button{aspect-ratio:1;border-radius:.8rem;background:var(--card);border:2px solid transparent;color:#26356e;display:grid;place-items:center;transition:.2s}.th button.on,.th button:hover{border-color:var(--blue)}.th svg{width:70%;fill:currentColor}
+.gm{position:relative;aspect-ratio:1/1.1;background:#eceef3;border-radius:1.25rem;overflow:hidden;display:grid;place-items:center;color:#26356e}.gm .bdg{top:1rem;left:1rem}
+.gs{width:82%;transition:transform .5s}.gs svg{width:100%;fill:currentColor}.gm:hover .gs{scale:1.08}
+.pi h1{font-size:1.8rem;line-height:1.2;color:var(--navy)}.art{color:var(--muted);font-size:.85rem;margin:.5rem 0 1rem}.price{font-size:2rem;font-weight:800;color:var(--navy);margin-bottom:1.3rem}
+.lbl{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin:1.2rem 0 .7rem}.lbl b{color:var(--navy)}.tbl2{color:var(--blue);font-weight:600;border-bottom:1px dashed}
+.sw{display:flex;gap:.7rem}.sw button{width:2.4rem;height:2.4rem;border-radius:50%;outline:2px solid transparent;outline-offset:3px;transition:.2s}.sw button.on,.sw button:hover{outline-color:var(--blue)}
+.chips.big .chip{min-width:3.4rem;padding:.8rem 1rem;font-size:1rem;border-radius:.7rem}
+.cta{display:flex;gap:.8rem;margin:1.5rem 0 1rem}.cta .btn{flex:1;padding:1.1rem}.cta .btn:disabled{background:#c9ceea;pointer-events:none}.cta .btn.ok{background:#22b573}
+.fav2{width:3.6rem;border:1.5px solid var(--blue);border-radius:.75rem;color:var(--blue);display:grid;place-items:center;transition:.2s}.fav2:hover{background:var(--soft)}.fav2.on{color:var(--red);border-color:var(--red)}.fav2.on svg{fill:var(--red)}
+.dl{display:flex;gap:.7rem;align-items:center;font-size:.85rem;background:var(--card);border-radius:.8rem;padding:.9rem 1rem;color:var(--navy)}.dl .i{color:var(--blue);width:1.4rem;height:1.4rem}
+.opts{display:flex;gap:.6rem;margin:.8rem 0}.opts span{border:1.5px solid var(--soft);color:var(--navy);border-radius:2rem;padding:.45rem 1rem;font-size:.75rem;font-weight:600}
+.rsv{display:flex;align-items:center;gap:.8rem;padding:1rem;border-radius:.9rem;border:1.5px solid var(--soft);transition:.2s;font-size:.8rem;color:var(--muted)}.rsv:hover{border-color:var(--blue)}.rsv div{flex:1}.rsv b{display:block;color:var(--navy);font-size:.9rem}.rsv .i{color:var(--blue)}.rsv .c{transition:transform .2s}.rsv:hover .c{transform:translateX(.3rem)}
+.mt{margin:1.6rem 0 .5rem}.mh2{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.6rem}.mh2 b{color:var(--navy)}
+.bar{height:.55rem;border-radius:1rem;background:linear-gradient(90deg,#7aa7ff,#e8ecff 50%,#ffd27a);position:relative}.bar i{position:absolute;left:25%;width:33.3%;top:-.2rem;bottom:-.2rem;border-radius:1rem;background:var(--blue);box-shadow:0 .2rem .6rem rgba(59,79,240,.4)}
+.sc3{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:.4rem}
+details{border-top:1px solid #e3e6f2;padding:1.1rem 0}details:last-child{border-bottom:1px solid #e3e6f2}
+summary{font-weight:700;font-size:1.05rem;cursor:pointer;display:flex;justify-content:space-between;color:var(--navy);list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.4rem;color:var(--blue);line-height:1}details[open] summary::after{content:"−"}
+.dsc{font-size:.85rem;line-height:1.55;color:var(--muted);margin-top:.9rem}.spec{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem;margin-top:1.1rem;font-size:.85rem}.spec dt{color:var(--muted)}.spec dd{font-weight:600;color:var(--navy)}
+.tcs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}.tcs div{background:var(--card);border-radius:.9rem;padding:1rem;font-size:.8rem;color:var(--muted);transition:.25s}.tcs div:hover{background:var(--soft);transform:translateY(-3px)}.tcs .i{color:var(--blue);display:block;margin-bottom:.5rem}.tcs b{display:block;color:var(--navy);margin-bottom:.2rem;font-size:.9rem}
+.sets2 .mini s{color:var(--muted);font-weight:400;margin-left:.3rem}
+.tb{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}.tb th,.tb td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--card)}.tb th{color:var(--muted);font-size:.75rem;font-weight:600}.tb tr:hover td{background:var(--soft)}
+.nt{font-size:.8rem;color:var(--muted);line-height:1.45}.cb h4{margin:1.3rem 0 .5rem;color:var(--navy)}.stp{padding-left:1.2rem;font-size:.8rem;color:var(--muted);line-height:1.6}
+
+.uimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+[data-fit="contain"]>.uimg{object-fit:contain;padding:4%}
+.card:hover .uimg,.mini:hover .uimg,.item:hover .uimg{transform:scale(1.06)}
+.hasimg>svg,.hasimg>.shoe,.hasimg>.gs{display:none}
+.s,.mini .s,.th button{position:relative}.s,.th button{overflow:hidden}
+body.em [data-img]{outline:2px dashed var(--blue);outline-offset:-3px;cursor:copy}
+body.em [data-img]::after{content:attr(data-img);position:absolute;left:.4rem;bottom:.4rem;background:var(--blue);color:#fff;font-size:.6rem;font-weight:700;padding:.15rem .45rem;border-radius:.3rem;z-index:20;pointer-events:none}
+body.em [data-img]:hover{outline-color:var(--orange);outline-width:3px}
+#ep{position:fixed;left:1rem;bottom:1rem;z-index:95;display:flex;gap:.5rem}
+#ep button{background:var(--ink);color:#fff;border-radius:2rem;padding:.7rem 1.2rem;font-size:.8rem;font-weight:700;box-shadow:0 .4rem 1.2rem rgba(13,22,70,.3);transition:.2s}#ep button:hover{background:var(--blue)}
+body.em #etg{background:var(--orange)}
+.cb input[type=checkbox]{width:auto;padding:0;margin-right:.5rem;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="burger" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="ruler" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v2M15 8v3M19 8v2"/></symbol>
+<symbol id="foot" viewBox="0 0 24 24"><path d="M9 21c-2 0-3.500-1.500-3.500-4 0-3 2-4.500 2-7.500C7.500 6 9 3 12 3c2 0 3 1.800 3 4 0 3 3 4 3 8 0 3.500-2 6-5 6H9z"/></symbol>
+<symbol id="shoe" viewBox="0 0 120 90"><path d="M8 62c0-8 3-12 10-14l12-22c3-5 8-6 13-3l9 6c6 4 14 5 22 7 12 3 24 8 24 24v8H8z"/></symbol>
+<symbol id="snow" viewBox="0 0 24 24"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5 9-5zM3 14l9 5 9-5"/></symbol>
+<symbol id="grip" viewBox="0 0 24 24"><path d="M3 18l3-4 3 4 3-4 3 4 3-4 3 4M4 7h16"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="ret" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.500 5.800M4 19v-5h5"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol>
+<symbol id="store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6H3zM10 20v-5h4v5"/></symbol>
+<symbol id="cat" viewBox="0 0 24 24"><path d="M5 4.500l3.500 3h7l3.500-3V15a7 7 0 0 1-14 0V4.500z"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+</defs></svg>
+
+<header id="hd">
+  <div class="hl"><button aria-label="Меню" data-act="menu"><svg class="i"><use href="#burger"/></svg></button><a class="logo" href="#"><svg class="i" style="width:1.7rem;height:1.7rem;stroke-width:2.4"><use href="#cat"/></svg>котофей</a></div>
+  <div class="hr"><button data-act="city" class="cityb"><span class="cn">ЕГОРЬЕВСК</span></button>
+    <button aria-label="Поиск" data-act="search"><svg class="i"><use href="#search"/></svg></button>
+    <button aria-label="Избранное"><svg class="i"><use href="#heart"/></svg></button>
+    <button aria-label="Корзина"><svg class="i"><use href="#bag"/></svg><span id="cnt">0</span></button>
+    <button aria-label="Профиль"><svg class="i"><use href="#user"/></svg></button></div>
+</header>
+
+<div id="home">
+<div class="ph hero"><div class="bg"></div>
+  <div style="position:relative;z-index:2"><small>Новая коллекция 2026/27</small><h1>ОСЕНЬ В ДВИЖЕНИИ</h1></div>
+  <a class="down" href="#new" aria-label="Вниз"><svg class="i"><use href="#chev"/></svg></a>
+</div>
+<div class="strip">БЕСПЛАТНАЯ ДОСТАВКА ОТ 3000 ₽ · ПРИМЕРКА ПЕРЕД ПОКУПКОЙ</div>
+
+<div class="cats">
+  <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#6b5547,#a88a76)"></div>МАЛЬЧИКИ<div class="tags"><span class="tag">1-7 лет</span><span class="tag">8-14 лет</span></div></a>
+  <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#c9a0b0,#f0cfd0)"></div>ДЕВОЧКИ<div class="tags"><span class="tag">1-7 лет</span><span class="tag">8-14 лет</span></div></a>
+  <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#b9a68e,#e2d3bf)"></div>МАЛЫШИ<div class="tags"><span class="tag">Первые шаги 0-2 года</span></div></a>
+</div>
+
+<section class="wrap" id="new">
+  <div class="head"><h2>Новинки</h2><a class="more" href="#">Все 125 <svg class="i"><use href="#arrow"/></svg></a></div>
+  <div class="grid4" id="products"></div>
+</section>
+
+<section class="wrap">
+  <div class="head"><h2>Образ недели</h2><a class="more" href="#">Все образы <svg class="i"><use href="#arrow"/></svg></a></div>
+  <div class="tabs"><button class="on">Для мальчика</button><button>Для девочки</button></div>
+  <div class="look">
+    <a class="ph main" href="#"><div class="bg" style="background:linear-gradient(160deg,#7c8aa0,#b9b4a6)"></div><div><b>НА СВОЕЙ ВОЛНЕ</b>Непромокаемая куртка и кеды с мембраной — ноги сухие в любую погоду.</div></a>
+    <a class="item" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Куртка<em>6 990 ₽</em></a>
+    <a class="item" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Шапка<em>1 790 ₽</em></a>
+    <a class="item" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Брюки<em>3 490 ₽</em></a>
+    <a class="item" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Кеды<em>6 990 ₽</em></a>
+    <a class="btn line" href="#">СОБРАТЬ ОБРАЗ 17 344 ₽</a>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="head"><h2>Подборки</h2></div>
+  <div class="grid4 sets">
+    <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#4a5b86,#9aa8c8)"></div><div><b>В школу</b><span>186 моделей · Обувь и одежда</span></div><span class="go"><svg class="i"><use href="#arrow"/></svg></span></a>
+    <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#2f6b4a,#8fb59a)"></div><div><b>Активным</b><span>65 моделей · Обувь и одежда</span></div><span class="go"><svg class="i"><use href="#arrow"/></svg></span></a>
+    <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#d9c6a8,#f4ead8)"></div><div><b>В садик</b><span>38 моделей · Обувь и одежда</span></div><span class="go"><svg class="i"><use href="#arrow"/></svg></span></a>
+    <a class="ph" href="#"><div class="bg" style="background:linear-gradient(160deg,#6a7a5c,#b9bfa0)"></div><div><b>На природу</b><span>100 моделей · Обувь и одежда</span></div><span class="go"><svg class="i"><use href="#arrow"/></svg></span></a>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="size">
+    <div><h3>Не знаете размер?<br>Подберем за минуту</h3><p>Измерьте стопу дома, и мы покажем модели, которые сядут точно</p></div>
+    <div class="steps">
+      <div><svg class="i"><use href="#foot"/></svg>Поставьте ножку на лист</div>
+      <div><svg class="i"><use href="#ruler"/></svg>Измерьте длину в см</div>
+      <div><svg class="i"><use href="#shoe"/></svg>Получите свой размер</div>
+    </div>
+    <div class="form"><input id="fl" placeholder="Длина стопы, см" inputmode="decimal"><button class="btn" id="fb">Готово</button></div><div class="res" id="sr"></div>
+  </div>
+</section>
+
+<section class="wrap tech">
+  <div><div class="eyebrow">ТЕХНОЛОГИИ · KTF LAB</div><h2>Как устроена наша обувь</h2>
+    <div class="tl">
+      <a href="#"><svg class="i"><use href="#snow"/></svg><div><b>Натуральный мех</b><span>держит тепло до -25</span></div><svg class="i c"><use href="#chev"/></svg></a>
+      <a href="#"><svg class="i"><use href="#drop"/></svg><div><b>Мембрана</b><span>Не пропускает воду, нога дышит</span></div><svg class="i c"><use href="#chev"/></svg></a>
+      <a href="#"><svg class="i"><use href="#layers"/></svg><div><b>Анатомическая стелька</b><span>Поддерживает растущую стопу</span></div><svg class="i c"><use href="#chev"/></svg></a>
+      <a href="#"><svg class="i"><use href="#grip"/></svg><div><b>Подошва против льда</b><span>Не скользит и не дубеет на морозе</span></div><svg class="i c"><use href="#chev"/></svg></a>
+    </div>
+    <a class="more" href="#" style="margin-top:1.5rem">Все технологии <svg class="i"><use href="#arrow"/></svg></a></div>
+  <div><a class="ph" href="#" style="display:block;aspect-ratio:804/470;border-radius:1.25rem"><div class="bg" style="background:linear-gradient(135deg,#f3e9dc,#d8cfc3)"></div></a>
+    <a class="cap" href="#"><span>Как натуральный мех сохраняет тепло</span><svg class="i"><use href="#arrow"/></svg></a></div>
+</section>
+
+<section class="wrap">
+  <div class="head"><h2>Покупать спокойно</h2></div>
+  <div class="grid4 calm">
+    <a href="#"><svg class="i"><use href="#box"/></svg><b>Примерка дома</b>Привезем 2 размера — оплатите подошедший</a>
+    <a href="#"><svg class="i"><use href="#ret"/></svg><b>Возврат 30 дней</b>Курьеру или в любой магазин</a>
+    <a href="#"><svg class="i"><use href="#split"/></svg><b>Оплата частями</b>Сплит платежи без переплаты</a>
+    <a href="#"><svg class="i"><use href="#store"/></svg><b>50+ магазинов</b>Резерв онлайн и самовывоз сегодня</a>
+  </div>
+</section>
+
+<section class="wrap about">
+  <h2>Больше 90 лет делаем обувь,<br>в которой удобно расти</h2>
+  <div class="ph"><div class="bg" style="background:linear-gradient(135deg,#9aa0b8,#5b5f78)"></div></div>
+  <div><p style="color:var(--navy);font-weight:600">Красиво снаружи, комфортно внутри: натуральные материалы и собственное производство.</p>
+    <div class="nums"><div><b>90+</b><span>лет истории</span></div><div><b>50+</b><span>магазинов в сети</span></div><div><b>100%</b><span>гарантия качества</span></div></div>
+    <a class="btn line" href="#">История бренда</a></div>
+</section>
+
+<section class="wrap">
+  <h2 style="margin-bottom:1.25rem;font-size:1.6rem">Официальный интернет-магазин детской обуви «Котофей»</h2>
+  <div class="seo"><p>«Котофей» — это бренд, за плечами которого более чем 80-летняя история. Мы гордимся прошлыми заслугами и продолжаем создавать модную, удобную и безопасную обувь для детей. Детская обувь — это не просто привлекательный дизайн, но забота о здоровье и помощь в формировании ножки в период ее активного роста.</p><p style="margin-top:1rem">У нас самые выгодные цены, 100% гарантия качества и широкий ассортимент обуви и аксессуаров. В интернет-магазине можно заказать детскую обувь с доставкой курьером, оформить получение заказа в пункте самовывоза или отделении Почты России, воспользоваться примеркой и выбрать удобный способ оплаты.</p></div>
+</section>
+
+</div>
+<div id="pdp" class="wrap pdp" hidden>
+<nav class="bc"><a href="#">Главная</a> › <a href="#">Каталог</a> › <a href="#">Детская обувь</a> › <a href="#">Мембранная обувь</a> › <span>254846-42 Зимние мембранные ботинки для мальчика</span></nav>
+<div class="pg">
+ <div class="gal"><div class="th" id="th"><button class="on" data-r="0"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></button><button data-r="-8"><svg viewBox="0 0 120 90" style="rotate:-8deg"><use href="#shoe"/></svg></button><button data-r="8"><svg viewBox="0 0 120 90" style="rotate:8deg"><use href="#shoe"/></svg></button><button data-r="-18"><svg viewBox="0 0 120 90" style="rotate:-18deg"><use href="#shoe"/></svg></button><button data-r="18"><svg viewBox="0 0 120 90" style="rotate:18deg"><use href="#shoe"/></svg></button></div>
+  <div class="gm"><span class="bdg">Новинка</span><div class="gs" id="gs"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div></div></div>
+ <div class="pi">
+  <h1>254846-42 Зимние мембранные ботинки для мальчика</h1>
+  <div class="art">Арт. 254846-42</div>
+  <div class="price">6 990 ₽</div>
+  <div class="lbl">Цвет: <b>Синий</b></div>
+  <div class="sw"><button class="on" style="background:#26356e" aria-label="Синий"></button><button style="background:#7d8696" aria-label="Серый"></button></div>
+  <div class="lbl">Выберите размер <a class="tbl2" data-act="size" href="#">Таблица размеров</a></div>
+  <div class="chips big" id="psz"><button class="chip">22</button><button class="chip">23</button><button class="chip">24</button><button class="chip">25</button><button class="chip">26</button></div>
+  <div class="cta"><button class="btn" id="padd" disabled>В корзину</button><button class="fav2" id="pfav" aria-label="В избранное"><svg class="i"><use href="#heart"/></svg></button></div>
+  <div class="dl" id="pdl"><svg class="i"><use href="#box"/></svg><span>Выберите размер, чтобы узнать дату доставки</span></div>
+  <div class="opts"><span>Доставка из интернет-магазина</span><span>Выкупить в магазине</span></div>
+  <a class="rsv" href="#"><svg class="i"><use href="#store"/></svg><div><b>Резерв в магазинах Котофей</b><span>Проверить наличие</span></div><svg class="i c"><use href="#chev"/></svg></a>
+  <div class="mt"><div class="mh2"><span>Рекомендованная температура</span><b>−15° … +5°</b></div><div class="bar"><i></i></div><div class="sc3"><span>−30°</span><span>0°</span><span>+30°</span></div></div>
+  <details open><summary>Описание и характеристики</summary>
+   <p class="dsc">Синие мембранные ботинки на зиму для мальчика: комфорт в движении и защита от влаги и реагентов. Верх из натуральной кожи и плотного текстиля не продувается ветром. Лёгкая гибкая подошва из полиуретана с резиновой накладкой и протектором держит устойчиво на любой поверхности и защищает от зимней слякоти. Подкладка из шерстяного меха сохраняет тепло. Съёмная войлочная стелька с петелькой, её легко достать и просушить. Высокие ботинки на липучках удобно надевать и снимать. Модель анатомическая: приподнятая пятка, округлый носок, стелька приформовывается к стопе. Сделано в России, ТМ Котофей.</p>
+   <dl class="spec"><dt>Артикул</dt><dd>254846-42</dd><dt>Пол</dt><dd>Мальчики</dd><dt>Цвет</dt><dd>Синий</dd><dt>Сезон</dt><dd>Зима</dd><dt>Материал верха</dt><dd>Комбинированный</dd><dt>Материал подклада</dt><dd>Мех шерстяной</dd><dt>Материал подошвы</dt><dd>ПУ / резина</dd><dt>Полнота</dt><dd>5</dd><dt>Температура</dt><dd>от −15° до +5°</dd></dl></details>
+  <details><summary>Технологии</summary><div class="tcs">
+   <div><svg class="i"><use href="#drop"/></svg><b>Мембрана</b><span>Защита от влаги и реагентов, нога дышит.</span></div>
+   <div><svg class="i"><use href="#snow"/></svg><b>Шерстяной мех</b><span>Надёжно держит тепло в морозы.</span></div>
+   <div><svg class="i"><use href="#layers"/></svg><b>Войлочная стелька</b><span>Съёмная, приформовывается к стопе.</span></div>
+   <div><svg class="i"><use href="#grip"/></svg><b>Подошва ПУ + резина</b><span>Гибкая, с протектором против скольжения.</span></div></div></details>
+  <details><summary>Доставка</summary><p class="dsc">Курьером до двери, самовывоз из пункта выдачи или отделения Почты России. Доступна примерка дома, привезём 2 размера, оплатите подошедший. Срок и стоимость рассчитаем при оформлении заказа.</p></details>
+  <details><summary>Состав и уход</summary><p class="dsc">Верх: комбинированный (натуральная кожа и текстиль). Подклад: шерстяной мех. Подошва: полиуретан и резина. Съёмную стельку периодически вынимайте для проветривания. Подробные правила в разделе «Эксплуатация и уход».</p></details>
+ </div>
+</div>
+<section><div class="head"><h2>Добавьте к заказу</h2></div><div class="grid4 sets2">
+ <a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Хлопковая шапка для мальчика Дракончик<em>440 ₽ <s>880 ₽</s></em></a>
+ <a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Шапка с отворотом детская FUN<em>1 490 ₽</em></a>
+ <a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Дутая куртка демисезонная, чёрно-серый<em>4 590 ₽ <s>5 590 ₽</s></em></a>
+ <a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Зимняя куртка-парка, красный<em>5 590 ₽ <s>7 990 ₽</s></em></a></div></section>
+<section><div class="head"><h2>Похожие модели</h2></div><div class="grid4" id="sim"></div></section>
+</div>
+<footer>
+  <a class="logo" href="#"><svg class="i" style="width:1.7rem;height:1.7rem;stroke-width:2.4"><use href="#cat"/></svg>котофей</a>
+  <div class="fc">
+    <div><b>Покупателям</b><a href="#">Доставка</a><a href="#">Обмен и возврат</a><a href="#">Гарантия</a><a href="#">Оплата</a></div>
+    <div><b>О компании</b><a href="#">Про Котофей</a><a href="#">Блог</a><a href="#">Отзывы</a><a href="#">Вакансии</a></div>
+    <div><b>Партнерам</b><a href="#">Франшиза</a><a href="#">Оптовикам</a></div>
+    <div><b>Контакты</b><a href="#">Клиентская служба</a><a href="#">8 800 333 08 45</a><a href="#">info@kotofey.ru</a></div>
+    <div><b>ПОДПИСКА</b><span style="opacity:.85">-10% на первый заказ и бонусы за каждую покупку</span><div class="sub"><input placeholder="Телефон или e-mail"><button class="btn">ВСТУПИТЬ</button></div></div>
+  </div>
+  <div class="pay"><span>VISA</span><span>МИР</span><span>MC</span><span>СБП</span></div>
+  <div class="copy"><span>© Котофей, 2010–2026</span><span>Договор оферты · Политика конфиденциальности</span></div>
+</footer>
+
+<div class="ov" id="ov"></div>
+<nav class="menu" id="menu" aria-label="Меню">
+<div class="mh"><div class="hl"><button data-act="close" aria-label="Закрыть"><svg class="i"><use href="#close"/></svg></button><a class="logo" href="#"><svg class="i" style="width:1.7rem;height:1.7rem;stroke-width:2.4"><use href="#cat"/></svg>котофей</a></div><div class="hr"><button data-act="city" class="cityb"><span class="cn">ЕГОРЬЕВСК</span></button><button aria-label="Поиск" data-act="search"><svg class="i"><use href="#search"/></svg></button><button aria-label="Избранное"><svg class="i"><use href="#heart"/></svg></button><button aria-label="Корзина"><svg class="i"><use href="#bag"/></svg></button><button aria-label="Профиль"><svg class="i"><use href="#user"/></svg></button></div></div>
+<div class="gt" id="gt"><span>Для кого:</span><button data-g="m" class="on">Мальчикам</button><button data-g="g">Девочкам</button><button data-g="s">Малышам</button></div>
+<div class="mb"><div class="mc"><ul class="ml" id="ml"><li data-k="obuv"><a href="#">ОБУВЬ</a></li><li data-k="odezhda"><a href="#">ОДЕЖДА</a></li><li data-k="aks"><a href="#">АКСЕССУАРЫ</a></li><li data-k="podb"><a href="#">ПОДБОРКИ</a></li><li data-k="obrazy"><a href="#">ОБРАЗЫ</a></li><li data-k="look"><a href="#">ЛУКБУКИ</a></li><li data-k="sale" class="sale"><a href="#">СКИДКИ</a></li></ul>
+<ul class="ml g"><li><a href="#">ИЗБРАННОЕ</a></li><li><a href="#">МАГАЗИНЫ</a></li></ul>
+<button class="loc" data-act="city"><svg class="i"><use href="#pin"/></svg><span class="cn">ЕГОРЬЕВСК</span></button></div>
+<ul class="sm" id="sm"></ul></div>
+</nav>
+<div class="sp" id="sp" role="dialog" aria-label="Поиск">
+<div class="sbar"><svg class="i"><use href="#search"/></svg><input id="q" placeholder="Поиск: например, ботинки на меху" autocomplete="off"><button data-act="close" aria-label="Закрыть"><svg class="i"><use href="#close"/></svg></button></div>
+<div class="sb"><div id="sres"></div><div class="sc2"><b>ПОПУЛЯРНЫЕ ТОВАРЫ</b><div class="grid4">
+<a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Ботинки на меху<em>6 990 ₽</em></a>
+<a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Кроссовки с мембраной<em>5 490 ₽</em></a>
+<a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Кеды<em>3 990 ₽</em></a>
+<a class="mini" href="#"><div class="s"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>Сапоги<em>6 490 ₽</em></a></div></div></div>
+</div>
+<div class="cm" id="cm" role="dialog" aria-label="Выбор города"><div class="cb"><button class="x2" data-act="close" aria-label="Закрыть"><svg class="i"><use href="#close"/></svg></button>
+<h3>Выберите город</h3><input id="cq" placeholder="Введите название города"><button class="auto" data-city="auto"><svg class="i"><use href="#pin"/></svg>Определить автоматически</button><ul id="cl"></ul></div></div>
+<div class="cm" id="tm" role="dialog" aria-label="Таблица размеров"><div class="cb"><button class="x2" data-act="close" aria-label="Закрыть"><svg class="i"><use href="#close"/></svg></button>
+<h3>Таблица размеров</h3><p class="nt">Длина стельки для модели 254846-42</p>
+<table class="tb"><tr><th>Размер обуви</th><th>Длина стельки, см</th></tr><tr><td>22</td><td>14,8</td></tr><tr><td>23</td><td>15,4</td></tr><tr><td>24</td><td>16,1</td></tr><tr><td>25</td><td>16,8</td></tr><tr><td>26</td><td>17,4</td></tr></table>
+<p class="nt">Стелька всегда чуть длиннее стопы: это припуск около 5 мм, запас на рост 5–7 мм и толщина носка.</p>
+<h4>Как определить размер</h4><ol class="stp"><li>Положите лист бумаги на твёрдый пол и поставьте на него ребёнка, пальчики не поджаты.</li><li>Держа карандаш строго вертикально, обведите обе ступни.</li><li>Проведите линию от большого пальца до середины пятки.</li><li>Измерьте её длину и возьмите большее значение из двух ног.</li></ol></div></div>
+<div class="toast" id="toast"></div>
+<script>
+var SRC=document.documentElement.outerHTML,DIRTY=0;
+/* ====== ФОТО: вставьте ссылки между кавычками. Пусто = заглушка ====== */
+var EDIT = false;   // true = кнопка «Заменить фото» (для настройки). На боевом сайте поставьте false
+var IMG = {
+  // ГЛАВНЫЙ БАННЕР (на весь экран)
+  hero: "img/hero.webp",
+  // плитки: Мальчики / Девочки / Малыши
+  cat1: "img/cat1.webp",
+  cat2: "img/cat2.webp",
+  cat3: "img/cat3.webp",
+  // карточки «Новинки»
+  new1: "img/new1.webp",
+  new2: "img/new2.webp",
+  new3: "img/new3.webp",
+  new4: "img/new4.webp",
+  // «Образ недели»: большое фото
+  lookMain: "img/lookMain.webp",
+  // «Образ недели»: куртка, шапка, брюки, кеды
+  look1: "img/look1.webp",
+  look2: "img/look2.webp",
+  look3: "img/look3.webp",
+  look4: "img/look4.webp",
+  // «Подборки»
+  set1: "img/set1.webp",
+  set2: "img/set2.webp",
+  set3: "img/set3.webp",
+  set4: "img/set4.webp",
+  // «Как устроена наша обувь»
+  tech: "img/tech.webp",
+  // блок «90 лет»
+  about: "img/about.webp",
+  // поиск: популярные товары
+  mini1: "",
+  mini2: "",
+  mini3: "",
+  mini4: "",
+  // страница товара: галерея, фото 1-5 (1 = главное)
+  pdp1: "",
+  pdp2: "",
+  pdp3: "",
+  pdp4: "",
+  pdp5: "",
+  // страница товара: «Добавьте к заказу»
+  add1: "",
+  add2: "",
+  add3: "",
+  add4: "",
+  // страница товара: «Похожие модели»
+  sim1: "",
+  sim2: "",
+  sim3: "",
+  sim4: ""
+};
+var FIT = {
+  new1: "cover",
+  new2: "cover",
+  new3: "cover",
+  new4: "cover",
+  lookMain: "contain",
+  set2: "contain"
+};      // "contain" = фото целиком без обрезки, "cover" = заполнить блок
+/* ====== конец настроек фото ====== */
+var P=[{n:"Ботинки на меху",c:"Темно-синий",p:"6 990 ₽",b:["-20%","r"],s:[24,25,26,27,28,29,30,31],off:[25,29]},
+{n:"Ботинки на меху",c:"Темно-синий",p:"6 990 ₽",b:["Новинка",""],s:[24,25,26,27,28,29,30,31],off:[24]},
+{n:"Ботинки на меху",c:"Темно-синий",p:"6 990 ₽",b:["Новинка",""],s:[24,25,26,27,28,29,30,31],off:[]},
+{n:"Ботинки на меху",c:"Темно-синий",p:"6 990 ₽",b:["Новинка",""],s:[24,25,26,27,28,29,30,31],off:[28,30]}];
+var cn=["Темно-синий","Розовый","Бежевый"],I=function(n){return '<svg class="i"><use href="#'+n+'"/></svg>'};
+function chips(p){return p.s.map(function(s){return '<button class="chip'+(p.off.indexOf(s)>-1?' off':'')+'">'+s+'</button>'}).join('')}
+function cardHTML(p){return '<article class="card"><div class="pic" data-c="0">'+
+'<span class="bdg '+p.b[1]+'">'+p.b[0]+'</span><button class="fav" aria-label="В избранное">'+I('heart')+'</button>'+
+(p.img?'<img class="shoeimg" src="'+p.img+'" alt="'+p.n+'">':'<div class="shoe"><svg viewBox="0 0 120 90"><use href="#shoe"/></svg></div>')+
+'<div class="quick">Быстрый выбор размера<div class="chips">'+chips(p)+'</div></div>'+
+'<div class="panel"><header>Выберите размер<button class="x" aria-label="Закрыть">'+I('close')+'</button></header><div class="chips" style="margin-top:.8rem">'+chips(p)+'</div><a class="tbl" href="#">Таблица размеров</a><button class="btn add" disabled>В корзину</button></div></div>'+
+'<h3>'+p.n+'</h3><p class="cl">'+p.c+'</p><b>'+p.p+'</b>'+
+'<div class="row"><div class="dots"><i class="on" style="background:#1c2765"></i><i style="background:#e6b4ba"></i><i style="background:#cdbba3"></i></div><button class="plus" aria-label="Выбрать размер">'+I('plus')+'</button></div></article>'}
+document.getElementById('products').innerHTML=P.map(cardHTML).join('');
+var cnt=document.getElementById('cnt'),n=0;
+document.addEventListener('click',function(e){var t=e.target,card=t.closest('.card');if(!card){document.querySelectorAll('.card.open').forEach(function(c){c.classList.remove('open')});return}
+ if(t.closest('.fav'))t.closest('.fav').classList.toggle('on');
+ if(t.closest('.dots i')){var d=[].indexOf.call(card.querySelectorAll('.dots i'),t);card.querySelectorAll('.dots i').forEach(function(x,i){x.classList.toggle('on',i==d)});card.querySelector('.pic').dataset.c=d;card.querySelector('.cl').textContent=cn[d]}
+ if(t.closest('.plus')){document.querySelectorAll('.card.open').forEach(function(c){if(c!==card)c.classList.remove('open')});card.classList.toggle('open')}
+ if(t.closest('.x'))card.classList.remove('open');
+ var ch=t.closest('.chip');if(ch&&!ch.classList.contains('off')){var v=ch.textContent;card.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c.textContent==v)});card.querySelector('.add').disabled=false;card.classList.add('open')}
+ if(t.closest('.add')){n++;cnt.textContent=n;cnt.style.display='grid';cnt.classList.remove('b');void cnt.offsetWidth;cnt.classList.add('b');card.classList.remove('open');var pl=card.querySelector('.plus');pl.classList.add('ok');pl.innerHTML=I('check');setTimeout(function(){pl.classList.remove('ok');pl.innerHTML=I('plus')},1800)}
+ if(t.closest('.tabs button')){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b===t)})}
+});
+
+var $=function(i){return document.getElementById(i)},ov=$('ov'),M=$('menu'),SP=$('sp'),CM=$('cm');
+function closeAll(){[M,SP,CM,TM].forEach(function(x){x.classList.remove('on')});ov.classList.remove('on');document.body.classList.remove('lock')}
+function openP(el){closeAll();el.classList.add('on');ov.classList.add('on');document.body.classList.add('lock');if(el==M)sub(window.mk||'obuv');if(el==SP)setTimeout(function(){$('q').focus()},350);if(el==CM){$('cq').value='';rc('');setTimeout(function(){$('cq').focus()},100)}}
+document.querySelectorAll('.ml li').forEach(function(l,i){l.style.setProperty('--n',i)});
+var CT=["Егорьевск","Москва","Санкт-Петербург","Воронеж","Казань","Нижний Новгород","Екатеринбург","Краснодар","Самара","Ростов-на-Дону","Рязань","Коломна","Владимир","Тула","Новосибирск"],cur="Егорьевск";
+function rc(v){var r=CT.filter(function(c){return c.toLowerCase().indexOf(v.toLowerCase())>-1});$('cl').innerHTML=r.length?r.map(function(c){return '<li><button data-city="'+c+'" class="'+(c==cur?'cur':'')+'">'+c+(c==cur?I('check'):'')+'</button></li>'}).join(''):'<li class="empty">Такого города нет в списке</li>'}
+function setCity(c){cur=c;document.querySelectorAll('.cn').forEach(function(e){e.textContent=c.toUpperCase()});closeAll()}
+$('cq').addEventListener('input',function(e){rc(e.target.value)});
+var SQ=["Ботинки на меху","Ботинки демисезонные","Кроссовки","Кеды","Куртка зимняя","Куртка демисезонная","Шапка","Сапоги","Валенки","Брюки","Школьная обувь","Сандалии"],
+DEF='<div class="sc2"><b>ПОПУЛЯРНЫЕ ЗАПРОСЫ</b><div class="chips">'+SQ.slice(0,6).map(function(x){return '<button class="chip" data-q="'+x+'">'+x+'</button>'}).join('')+'</div></div><div class="sc2"><b>ВЫ ИСКАЛИ</b><ul class="sl"><li><a href="#">'+I('clock')+'Кеды с мембраной</a></li><li><a href="#">'+I('clock')+'Шапка зелёная</a></li><li><a href="#">'+I('clock')+'Ботинки 28 размер</a></li></ul></div>';
+$('sres').innerHTML=DEF;
+$('q').addEventListener('input',function(e){var v=e.target.value.trim().toLowerCase();if(!v){$('sres').innerHTML=DEF;return}var r=SQ.filter(function(x){return x.toLowerCase().indexOf(v)>-1});$('sres').innerHTML='<div class="sc2"><b>НАЙДЕНО</b>'+(r.length?'<ul class="sl">'+r.map(function(x){return '<li><a href="#">'+I('search')+x+'<span class="ar">'+I('arrow')+'</span></a></li>'}).join('')+'</ul>':'<div class="empty">Ничего не нашли. Попробуйте «ботинки» или «куртка»</div>')+'</div>'});
+document.addEventListener('click',function(e){var t=e.target,a=t.closest('[data-act]'),c=t.closest('[data-city]'),q=t.closest('[data-q]');
+ if(a){var k=a.dataset.act;if(k=='close')closeAll();else openP({menu:M,search:SP,city:CM,size:TM}[k]);return}
+ if(c){setCity(c.dataset.city=='auto'?'Москва':c.dataset.city);return}
+ if(q){$('q').value=q.dataset.q;$('q').dispatchEvent(new Event('input'));return}
+ if(t===ov||t===CM)closeAll()});
+addEventListener('keydown',function(e){if(e.key=='Escape')closeAll()});
+
+var TM=$('tm'),LINKS={boys:'#boys',girls:'#girls',height:'#height'},G='m',GL={m:'мальчикам',g:'девочкам',s:'малышам'};
+var SUB={obuv:["Аквасоки","Сандалии","Туфли","Кеды","Кроссовки","Ботинки","Сапоги","Водонепроницаемая обувь","Сноубутсы","Мембранная обувь","Дутики","Валенки","Домашняя обувь","Чешки"],
+odezhda:["Ветровки","Плащи","Дождевики","Жилетки","Комбинезоны","Куртки и пуховики","Пальто","Брюки и полукомбинезоны","Шапки и шарфы","Термобельё"],
+aks:["Шапки","Шарфы и манишки","Варежки и перчатки","Рюкзаки и сумки","Зонты","Ремни","Носки и колготки","Стельки","Средства по уходу"],
+podb:["Для детского сада","Для школы","Первые шаги","Для праздника","На осень","Три кота","Котофей x ANKI"],
+obrazy:["На каждый день","В школу","На прогулку","На праздник","Образ недели"],
+look:["Осень в движении 2026/27","Образ недели","В школу","На природу","Для праздника"],
+sale:["Распродажа обуви","Распродажа одежды","Распродажа аксессуаров","Распродажа рюкзаков и сумок","Скидки до 50%"]},
+EX={s:{obuv:["Пинетки","Первые шаги"],odezhda:["Боди и ползунки","Комплекты на выписку"]},g:{odezhda:["Платья и сарафаны","Юбки"]},m:{}};
+function sub(k){window.mk=k;document.querySelectorAll('#ml li').forEach(function(l){l.classList.toggle('on',l.dataset.k==k)});
+ var a=['Смотреть все · '+GL[G]].concat((EX[G]||{})[k]||[],SUB[k]);$('sm').innerHTML=a.map(function(x,i){return '<li style="animation-delay:'+i*.025+'s"><a href="#">'+x+'</a></li>'}).join('')}
+function setG(g){G=g;document.querySelectorAll('#gt button').forEach(function(b){b.classList.toggle('on',b.dataset.g==g)});sub(window.mk||'obuv')}
+$('ml').addEventListener('mouseover',function(e){var l=e.target.closest('li[data-k]');if(l)sub(l.dataset.k)});
+document.querySelectorAll('.cats a.ph').forEach(function(a,i){a.addEventListener('click',function(e){e.preventDefault();setG(['m','g','s'][i]);openP(M)})});
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2600)}
+function calc(){var v=parseFloat(($('fl').value||'').replace(',','.')),r=$('sr');
+ if(!(v>=9&&v<=26)){r.innerHTML='<div class="tip err">Введите длину стопы в сантиметрах, от 9 до 26. Например, 19,5</div>';r.classList.add('on');return}
+ var z=Math.max(16,Math.min(40,Math.round(22+(v+1.3-14.8)/0.665)));
+ r.innerHTML='<div class="rs">Ваш размер <b>'+z+'</b></div><div class="tip">Детская стопа растёт на 1–1,5 см за полгода. Для осенне-зимней обуви советуем брать с запасом.</div><div class="two"><a class="btn" data-pod="boys" data-z="'+z+'" href="'+LINKS.boys+'">МАЛЬЧИКАМ</a><a class="btn" data-pod="girls" data-z="'+z+'" href="'+LINKS.girls+'">ДЕВОЧКАМ</a></div><a class="more" data-pod="height" href="'+LINKS.height+'">Подобрать одежду по росту '+I('arrow')+'</a>';r.classList.add('on')}
+$('fb').addEventListener('click',calc);$('fl').addEventListener('keydown',function(e){if(e.key=='Enter')calc()});
+var SIM=[["Мембранные ботинки с LED и Softshell Космонавт","3 190 ₽",["-50%","r"],[22,26]],["Мембранные ботинки Softshell Футбол","3 490 ₽",["-39%","r"],[22,25]],["Мембранные ботинки Молния","3 490 ₽",["-39%","r"],[22,24,25,26]],["Мембранные ботинки LED Футбол","4 090 ₽",["-39%","r"],[22]]];
+$('sim').innerHTML=SIM.map(function(m){return cardHTML({n:m[0],c:"Синий",p:m[1],b:m[2],s:[22,23,24,25,26],off:m[3]})}).join('');
+function route(){var p=location.hash=='#product';$('home').hidden=p;$('pdp').hidden=!p;closeAll();scrollTo(0,0);sc()}
+addEventListener('hashchange',route);
+var psz=$('psz'),padd=$('padd'),psel=0;
+document.addEventListener('click',function(e){var t=e.target,x;
+ if(t.closest('.card h3,.card .pic,.mini')&&!t.closest('button,.chip,.panel,.quick,.dots')){e.preventDefault();if(t.closest('.mini')&&t.closest('#pdp'))return;location.hash='#product';return}
+ if(t===TM)closeAll();
+ if((x=t.closest('#gt button'))){setG(x.dataset.g);return}
+ if((x=t.closest('.ml li[data-k], .sm a'))){e.preventDefault();if(x.closest('.sm'))closeAll();else sub(x.dataset.k);return}
+ if((x=t.closest('[data-pod]'))&&x.getAttribute('href').charAt(0)=='#'){e.preventDefault();toast('Здесь будет ссылка на подборку: '+({boys:'мальчикам, размер '+x.dataset.z,girls:'девочкам, размер '+x.dataset.z,height:'одежда по росту'})[x.dataset.pod]);return}
+ if((x=t.closest('#psz .chip'))){psel=x.textContent;psz.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===x)});padd.disabled=false;$('pdl').querySelector('span').textContent='Доступны оба варианта: доставка из интернет-магазина и выкуп в магазине. Размер '+psel;return}
+ if(t.closest('#padd')&&!padd.disabled){n++;cnt.textContent=n;cnt.style.display='grid';cnt.classList.remove('b');void cnt.offsetWidth;cnt.classList.add('b');padd.textContent='Добавлено ✓';padd.classList.add('ok');setTimeout(function(){padd.textContent='В корзину';padd.classList.remove('ok')},1800);return}
+ if((x=t.closest('#th button'))){document.querySelectorAll('#th button').forEach(function(b){b.classList.toggle('on',b===x)});$('gs').style.rotate=x.dataset.r+'deg';return}
+ if((x=t.closest('.sw button'))){document.querySelectorAll('.sw button').forEach(function(b){b.classList.toggle('on',b===x)});$('gs').style.color=getComputedStyle(x).backgroundColor;return}
+ if(t.closest('#pfav'))t.closest('#pfav').classList.toggle('on');
+});
+setG('m');
+
+function setSlot(el,u){var bg=el.querySelector(':scope>.bg');
+ if(bg){if(bg._o===undefined)bg._o=bg.getAttribute('style')||'';if(u)bg.style.cssText='background:url("'+u+'") center/cover no-repeat';else bg.setAttribute('style',bg._o)}
+ else{var im=el.querySelector(':scope>img.uimg');if(u){if(!im){im=document.createElement('img');im.className='uimg';im.alt='';el.prepend(im)}im.src=u;el.classList.add('hasimg')}else if(im){im.remove();el.classList.remove('hasimg')}}}
+var FITD={new:'contain',sim:'contain',look:'contain',mini:'contain',add:'contain'},pcur=1,LOCAL={},
+SLOTS=[['.hero','hero',1],['.cats a.ph','cat'],['#products .pic','new'],['.look .main','lookMain',1],['.look .item .s','look'],['.sets .ph','set'],['.tech a.ph','tech',1],['.about .ph','about',1],['#sim .pic','sim'],['#sp .mini .s','mini'],['#pdp .sets2 .mini .s','add'],['#pdp .th button','pdp'],['#pdp .gm','pdpMain',1]];
+function showMain(){setSlot(document.querySelector('#pdp .gm'),IMG['pdp'+pcur]||'')}
+SLOTS.forEach(function(d){document.querySelectorAll(d[0]).forEach(function(el,i){var k=d[2]?d[1]:d[1]+(i+1);el.dataset.img=k;el.dataset.fit=FIT[k]||FITD[d[1]]||'cover';if(IMG[k])setSlot(el,IMG[k])})});
+showMain();
+document.addEventListener('click',function(e){var x=e.target.closest('#th button');if(x&&!document.body.classList.contains('em')){pcur=[].indexOf.call(x.parentNode.children,x)+1;showMain()}});
+if(EDIT){
+ var ek='',ep=document.createElement('div');ep.id='ep';ep.innerHTML='<button id="etg">Заменить фото</button><button id="ecp" hidden>Скопировать настройки</button><button id="edl" hidden>Скачать для правки</button><button id="esv" hidden>Скачать для сайта</button>';document.body.appendChild(ep);
+ var ed=document.createElement('div');ed.className='cm';ed.id='edm';
+ ed.innerHTML='<div class="cb"><button class="x2" id="edc" aria-label="Закрыть">'+I('close')+'</button><h3 id="edt"></h3><input id="edu" placeholder="Вставьте ссылку на фото: https://…"><div class="two" style="margin:1rem 0"><label class="btn line" for="edf">Файл с компьютера</label><button class="btn" id="eds">Применить</button></div><input type="file" id="edf" accept="image/*" hidden><label class="nt"><input type="checkbox" id="edk">Показать фото целиком, без обрезки</label><button class="auto" id="edx">Убрать фото</button><p class="nt">Фото с компьютера сжимаются и хранятся внутри страницы, пока она открыта. Обязательно нажмите «Скачать для правки» внизу слева, иначе после закрытия вкладки они пропадут.</p></div>';
+ document.body.appendChild(ed);
+ function setKey(k,u,loc){DIRTY=1;IMG[k]=u;if(loc)LOCAL[k]=1;else delete LOCAL[k];document.querySelectorAll('[data-img="'+k+'"]').forEach(function(el){setSlot(el,u)});showMain()}
+ function setFit(k,c){FIT[k]=c?'contain':'cover';document.querySelectorAll('[data-img="'+k+'"]').forEach(function(el){el.dataset.fit=FIT[k]});if(/^pdp\d$/.test(k))document.querySelector('#pdp .gm').dataset.fit=FIT[k]}
+ function shut(){ed.classList.remove('on')}
+ function cfgText(){var l=[],loc=[];Object.keys(IMG).forEach(function(k){if(LOCAL[k])loc.push(k);else l.push('  '+k+': "'+(IMG[k]||'')+'"')});
+  var f=Object.keys(FIT).map(function(k){return '  '+k+': "'+FIT[k]+'"'});
+  return {t:'var IMG = {\n'+l.join(',\n')+'\n};\nvar FIT = {\n'+f.join(',\n')+'\n};',loc:loc}}
+ $('etg').addEventListener('click',function(){var on=document.body.classList.toggle('em');this.textContent=on?'Готово':'Заменить фото';$('ecp').hidden=!on;$('edl').hidden=!on;$('esv').hidden=!on;if(on)toast('Нажмите на любое фото на странице, чтобы заменить его')});
+ $('ecp').addEventListener('click',function(){var c=cfgText();(navigator.clipboard?navigator.clipboard.writeText(c.t):Promise.reject()).then(function(){toast('Скопировано. Вставьте вместо блока IMG и FIT в начале скрипта'+(c.loc.length?'. Файлы с компьютера не вошли: '+c.loc.join(', '):''))},function(){prompt('Скопируйте этот текст',c.t)})});
+ document.addEventListener('click',function(e){if(!document.body.classList.contains('em'))return;if(e.target.closest('#ep,#edm'))return;var sl=e.target.closest('[data-img]');if(!sl)return;e.preventDefault();e.stopPropagation();
+  var k=sl.dataset.img;if(k=='pdpMain')k='pdp'+pcur;ek=k;$('edt').textContent='Фото: '+k;$('edu').value=(IMG[k]&&!LOCAL[k])?IMG[k]:'';$('edk').checked=sl.dataset.fit=='contain';ed.classList.add('on')},true);
+ $('eds').addEventListener('click',function(){var u=$('edu').value.trim();if(u)setKey(ek,u,0);setFit(ek,$('edk').checked);shut()});
+ $('edx').addEventListener('click',function(){setKey(ek,'',0);shut()});
+ $('edc').addEventListener('click',shut);ed.addEventListener('click',function(e){if(e.target===ed)shut()});
+ $('edf').addEventListener('change',function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setKey(ek,c.toDataURL('image/webp',.88),1);setFit(ek,$('edk').checked);shut();e.target.value=''};im.src=r.result};r.readAsDataURL(fl)});
+ function build(edit){var l=Object.keys(IMG).map(function(k){return '  '+k+': "'+(IMG[k]||'')+'"'}).join(',\n'),fz=Object.keys(FIT).map(function(k){return '  '+k+': "'+FIT[k]+'"'}).join(',\n');
+  return '<!DOCTYPE html>\n'+SRC.replace(/var IMG = \{[\s\S]*?\n\};/,function(){return 'var IMG = {\n'+l+'\n};'}).replace(/var FIT = \{[\s\S]*?\};/,function(){return 'var FIT = {'+(fz?'\n'+fz+'\n':'')+'};'}).replace(/var EDIT = (true|false);/,function(){return 'var EDIT = '+edit+';'})}
+ function dl(edit,name){var t=build(edit),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/html'}));a.download=name;a.click();DIRTY=0;toast('Файл '+name+' скачан, '+(t.length/1048576).toFixed(1)+' МБ'+(t.length>2.4e7?'. Он больше 25 МБ: загружайте на GitHub через git или кладите фото в папку img':''))}
+ $('edl').addEventListener('click',function(){dl(true,'kotofey-s-foto.html')});$('esv').addEventListener('click',function(){dl(false,'index.html')});
+ addEventListener('beforeunload',function(e){if(DIRTY){e.preventDefault();e.returnValue=''}});
+ addEventListener('keydown',function(e){if(e.key=='Escape')shut()});
+}
+var hd=document.getElementById('hd');function sc(){hd.classList.toggle('sc',scrollY>innerHeight*.6||location.hash=='#product')}addEventListener('scroll',sc);sc();route();
+</script>
+</body>
+</html>
